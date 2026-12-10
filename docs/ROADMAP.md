@@ -118,7 +118,7 @@ Checks marked ✅ are covered by the automated tests (`pytest` in `backend/`) or
 - [x] GitHub Actions workflow (written, **not yet run**)
 - [x] Single-service build and Render Blueprint (tested locally without Docker) ✅
 - [ ] Run the Docker setup
-- [ ] Push to GitHub and confirm the workflow passes
+- [x] Push to GitHub and confirm the workflow passes ✅
 - [ ] Configure a mail server and receive a real alert
 - [ ] Deploy to a server with HTTPS (see [Deploying](../README.md#deploying))
 

@@ -2,7 +2,7 @@
 
 A web platform that crawls a website and reports SEO problems: missing or duplicate meta tags, broken links, redirect problems, slow pages and poor Core Web Vitals. Each audit gets a health score from 0 to 100 and a list of issues ranked by severity, each with a suggested fix.
 
-> **Status:** all [roadmap](docs/ROADMAP.md) features are built. The application is tested locally; the Docker setup and GitHub workflow have not been run yet, and it is not deployed anywhere.
+> **Status:** all [roadmap](docs/ROADMAP.md) features are built. The application is tested locally; the GitHub test workflow passes; the Docker setup has not been run yet, and it is not deployed anywhere.
 
 ## Documentation
 
