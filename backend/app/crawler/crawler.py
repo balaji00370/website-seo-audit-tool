@@ -88,7 +88,7 @@ class Crawler:
 
         timeout = httpx.Timeout(settings.request_timeout_seconds)
         headers = {"User-Agent": settings.user_agent}
-        limits = httpx.Limits(max_connections=self.options.concurrency * 2)
+        limits = httpx.Limits(max_connections=self.options.concurrency + settings.link_concurrency)
         async with SafeProxy(self.guard.allow_private) as proxy, httpx.AsyncClient(
             timeout=timeout, headers=headers, limits=limits, proxy=proxy.url, trust_env=False
         ) as client:
@@ -177,7 +177,7 @@ class Crawler:
                 url, wait_until="load", timeout=settings.request_timeout_seconds * 1000
             )
             try:
-                await page.wait_for_load_state("networkidle", timeout=3000)
+                await page.wait_for_load_state("networkidle", timeout=1500)
             except Exception:
                 pass  # pages with constant background requests never go idle
             html = await page.content()
@@ -267,7 +267,7 @@ class Crawler:
         listed = [normalize_url(u) for u in self.result.robots.sitemap.urls if is_internal(u, self.root_host)]
         unique = list(dict.fromkeys(unique + listed[:MAX_SITEMAP_URLS_CHECKED]))
 
-        semaphore = asyncio.Semaphore(self.options.concurrency * 2)
+        semaphore = asyncio.Semaphore(settings.link_concurrency)
 
         async def run(url: str) -> None:
             async with semaphore:

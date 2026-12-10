@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     max_pages: int = 200
     max_depth: int = 5
     crawl_concurrency: int = 4
+    link_concurrency: int = 8  # links checked at once; cheap, as no browser is needed
     request_timeout_seconds: float = 20
     audit_timeout_seconds: int = 1800
     crawl_delay_ms: int = 250

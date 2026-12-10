@@ -32,3 +32,11 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Keep table columns apart on narrow screens. */
+@media (max-width: 639px) {
+  th + th,
+  td + td {
+    padding-left: 0.75rem;
+  }
+}

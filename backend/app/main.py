@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from app import worker
@@ -18,6 +19,7 @@ async def lifespan(_app: FastAPI):
     task = None
     if settings.run_worker_in_api:
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        await worker.fail_interrupted_audits()
         task = asyncio.create_task(worker.run_forever())
     yield
     if task:
@@ -33,6 +35,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -72,8 +75,10 @@ def serve_dashboard(app: FastAPI, directory: Path) -> None:
             raise HTTPException(404, "Not Found")
         file = (root / path).resolve()
         if path and file.is_relative_to(root) and file.is_file():
-            return FileResponse(file)
-        return FileResponse(root / "index.html")
+            # Files under assets/ have a content hash in their name, so they never change.
+            cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+            return FileResponse(file, headers={"Cache-Control": cache})
+        return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 if settings.static_dir:  # registered last, so the API routes above take priority

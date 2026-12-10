@@ -36,11 +36,11 @@ export function AuditLayout() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <Link to={`/projects/${audit.project_id}`} className="text-xs text-ink-2 hover:text-ink">← {audit.project_name}</Link>
           <h1 className="text-2xl font-semibold">SEO audit</h1>
           <p className="text-sm text-ink-2">
-            <a href={audit.root_url} target="_blank" rel="noreferrer" className="text-series hover:underline">{audit.root_url}</a>
+            <a href={audit.root_url} target="_blank" rel="noreferrer" className="break-all text-series hover:underline">{audit.root_url}</a>
             {' · '}<span className="capitalize">{audit.device}</span>
             {' · '}{fmtDate(audit.finished_at ?? audit.created_at)}
           </p>

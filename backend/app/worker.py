@@ -82,6 +82,17 @@ async def fail_stale_audits() -> None:
         await session.commit()
 
 
+async def fail_interrupted_audits() -> None:
+    """With the worker inside the API, audits still 'running' at startup were cut off by a restart."""
+    async with SessionLocal() as session:
+        await session.execute(
+            update(Audit).where(Audit.status == "running")
+            .values(status="failed", finished_at=utcnow(),
+                    error="The server restarted during this audit. Start a new audit.")
+        )
+        await session.commit()
+
+
 async def _set_progress(audit_id: int, count: int) -> None:
     async with SessionLocal() as session:
         await session.execute(update(Audit).where(Audit.id == audit_id).values(pages_crawled=count))

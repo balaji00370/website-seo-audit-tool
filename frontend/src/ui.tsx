@@ -67,9 +67,9 @@ export function Card({ title, actions, children, className = '' }: {
   className?: string
 }) {
   return (
-    <section className={`rounded-lg border border-line bg-surface p-4 ${className}`}>
+    <section className={`min-w-0 rounded-lg border border-line bg-surface p-4 ${className}`}>
       {(title || actions) && (
-        <header className="mb-3 flex items-center justify-between gap-2">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
           {actions}
         </header>
@@ -95,7 +95,7 @@ export function Button({ variant = 'primary', className = '', ...props }:
 }
 
 export const inputClass =
-  'rounded-md border border-line bg-page px-3 py-1.5 text-sm text-ink placeholder:text-ink-2 focus:border-series focus:outline-none'
+  'rounded-md border border-line bg-page px-3 py-1.5 text-base sm:text-sm text-ink placeholder:text-ink-2 focus:border-series focus:outline-none'
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
@@ -167,7 +167,7 @@ export function Pagination({ page, pageSize, total, onChange }: {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   if (total <= pageSize) return null
   return (
-    <div className="mt-3 flex items-center justify-end gap-2 text-sm text-ink-2">
+    <div className="mt-3 flex flex-wrap items-center justify-end gap-2 text-sm text-ink-2">
       <span className="tabular">Page {page} of {pages} · {total} rows</span>
       <Button variant="ghost" disabled={page <= 1} onClick={() => onChange(page - 1)}>Previous</Button>
       <Button variant="ghost" disabled={page >= pages} onClick={() => onChange(page + 1)}>Next</Button>
@@ -182,9 +182,9 @@ export function Select<T extends string>({ value, onChange, options, label }: {
   label: string
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-ink-2">
+    <label className="flex min-w-0 max-w-full items-center gap-2 text-sm text-ink-2">
       {label}
-      <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <select className={`${inputClass} min-w-0`} value={value} onChange={(e) => onChange(e.target.value as T)}>
         {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
       </select>
     </label>

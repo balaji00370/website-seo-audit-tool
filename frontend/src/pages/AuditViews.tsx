@@ -24,7 +24,7 @@ export function IssuesView() {
 
   return (
     <Card title="Issues" actions={
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Select label="Severity" value={severity} onChange={setSeverity}
           options={[['', 'All'], ['critical', 'Critical'], ['warning', 'Warning'], ['notice', 'Notice']]} />
         <Select label="Category" value={category} onChange={setCategory}
@@ -41,8 +41,8 @@ export function IssuesView() {
                 aria-expanded={open === g.rule_id} onClick={() => setOpen(open === g.rule_id ? null : g.rule_id)}>
                 <SeverityIcon severity={g.severity} />
                 <span className="flex-1 font-medium">{g.title}</span>
-                <span className="text-xs text-ink-2">{CATEGORY_LABELS[g.category]}</span>
-                <span className="tabular w-20 text-right text-ink-2">{affectedLabel(g)}</span>
+                <span className="hidden text-xs text-ink-2 sm:inline">{CATEGORY_LABELS[g.category]}</span>
+                <span className="tabular shrink-0 text-right text-ink-2 sm:w-20">{affectedLabel(g)}</span>
                 <span className="w-4 text-ink-2" aria-hidden>{open === g.rule_id ? '−' : '+'}</span>
               </button>
               {open === g.rule_id && <IssueGroupDetail auditId={audit.id} group={g} />}
@@ -61,7 +61,7 @@ function IssueGroupDetail({ auditId, group }: { auditId: number; group: RuleGrou
     [auditId, group.rule_id, page],
   )
   return (
-    <div className="mb-3 ml-7 space-y-3 rounded-md bg-page p-3 text-sm">
+    <div className="mb-3 space-y-3 sm:ml-7 rounded-md bg-page p-3 text-sm">
       <p><span className="font-medium">How to fix: </span><span className="text-ink-2">{group.fix}</span></p>
       {issues.loading && !issues.data ? <Spinner /> : issues.error ? <ErrorBox message={issues.error} /> : (
         <>
@@ -234,7 +234,7 @@ export function PageDetailView() {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[9rem_1fr] gap-3 border-b border-line/60 pb-2 last:border-0">
+    <div className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] gap-3 border-b border-line/60 pb-2 last:border-0">
       <dt className="text-ink-2">{label}</dt>
       <dd className="break-words">{children}</dd>
     </div>
@@ -259,7 +259,7 @@ export function LinksView() {
 
   return (
     <Card title={show === 'broken' ? 'Broken links' : 'All links'} actions={
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Select label="Show" value={show} onChange={(v) => { setShow(v); setPage(1) }}
           options={[['broken', 'Broken only'], ['all', 'All links']]} />
         <Select label="Type" value={scope} onChange={(v) => { setScope(v); setPage(1) }}

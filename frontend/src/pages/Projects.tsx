@@ -34,12 +34,12 @@ export function ProjectsPage() {
 
       <Card title="Add a website">
         <form onSubmit={create} className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-1 flex-col gap-1 text-sm text-ink-2">
+          <label className="flex w-full flex-col gap-1 text-sm text-ink-2 sm:w-auto sm:flex-1">
             Website address
             <input className={inputClass} required placeholder="https://example.com" value={url}
               onChange={(e) => setUrl(e.target.value)} />
           </label>
-          <label className="flex w-56 flex-col gap-1 text-sm text-ink-2">
+          <label className="flex w-full flex-col gap-1 text-sm text-ink-2 sm:w-56">
             Name (optional)
             <input className={inputClass} placeholder="My website" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
@@ -55,6 +55,7 @@ export function ProjectsPage() {
         ) : !projects.data?.length ? (
           <Empty>No websites yet. Add one above.</Empty>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-ink-2">
               <tr className="border-b border-line">
@@ -71,7 +72,7 @@ export function ProjectsPage() {
                   <tr key={p.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
                     <td className="py-2.5">
                       <Link to={`/projects/${p.id}`} className="font-medium text-ink hover:text-series">{p.name}</Link>
-                      <div className="text-xs text-ink-2">{p.root_url}</div>
+                      <div className="break-all text-xs text-ink-2">{p.root_url}</div>
                     </td>
                     <td className="tabular py-2.5">
                       {audit?.score != null ? (
@@ -94,6 +95,7 @@ export function ProjectsPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </div>

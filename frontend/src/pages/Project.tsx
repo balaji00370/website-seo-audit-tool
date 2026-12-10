@@ -57,11 +57,11 @@ export function ProjectPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
           <Link to="/" className="text-xs text-ink-2 hover:text-ink">← Projects</Link>
           <h1 className="text-2xl font-semibold">{p.name}</h1>
-          <a href={p.root_url} target="_blank" rel="noreferrer" className="text-sm text-series hover:underline">{p.root_url}</a>
+          <a href={p.root_url} target="_blank" rel="noreferrer" className="break-all text-sm text-series hover:underline">{p.root_url}</a>
         </div>
         <Button variant="danger" onClick={remove}>Delete website</Button>
       </header>
@@ -106,6 +106,7 @@ export function ProjectPage() {
         ) : !audits.data?.length ? (
           <Empty>No audits yet.</Empty>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-ink-2">
               <tr className="border-b border-line">
@@ -139,6 +140,7 @@ export function ProjectPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </div>

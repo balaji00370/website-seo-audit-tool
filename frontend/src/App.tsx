@@ -8,32 +8,36 @@ import { ProjectPage } from './pages/Project'
 import { ProjectsPage } from './pages/Projects'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-1.5 text-sm ${isActive ? 'bg-surface-2 text-ink font-medium' : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'}`
+  `block whitespace-nowrap rounded-md px-3 py-1.5 text-sm ${isActive ? 'bg-surface-2 text-ink font-medium' : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'}`
 
 function Sidebar({ user, onLogout }: { user: User; onLogout: () => void }) {
   const audit = useMatch('/audits/:auditId/*')
   const id = audit?.params.auditId
+  // A sidebar on wide screens; on phones, a top bar with a scrollable row of sections.
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-surface p-3">
-      <NavLink to="/" className="mb-6 flex items-center gap-2 px-2 py-1">
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-series-strong text-sm font-bold text-white">S</span>
-        <span className="font-semibold">SEO Audit</span>
-      </NavLink>
-      <nav className="space-y-1">
+    <aside className="flex shrink-0 flex-col border-b border-line bg-surface p-3 md:w-56 md:border-r md:border-b-0">
+      <div className="mb-2 flex items-center justify-between gap-3 md:mb-6">
+        <NavLink to="/" className="flex items-center gap-2 px-2 py-1">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-series-strong text-sm font-bold text-white">S</span>
+          <span className="font-semibold">SEO Audit</span>
+        </NavLink>
+        <button className="px-2 py-1.5 text-sm text-ink-2 hover:text-ink md:hidden" onClick={onLogout}>Sign out</button>
+      </div>
+      <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="Main">
         <NavLink to="/" end className={navClass}>Projects</NavLink>
+        {id && (
+          <>
+            <div className="hidden px-3 pt-5 pb-1 text-xs font-medium uppercase tracking-wide text-ink-2 md:block">Audit #{id}</div>
+            <NavLink to={`/audits/${id}`} end className={navClass}>Overview</NavLink>
+            <NavLink to={`/audits/${id}/issues`} className={navClass}>Issues</NavLink>
+            <NavLink to={`/audits/${id}/pages`} className={navClass}>Crawled pages</NavLink>
+            <NavLink to={`/audits/${id}/links`} className={navClass}>Broken links</NavLink>
+            <NavLink to={`/audits/${id}/performance`} className={navClass}>Page speed</NavLink>
+            <NavLink to={`/audits/${id}/compare`} className={navClass}>Compare</NavLink>
+          </>
+        )}
       </nav>
-      {id && (
-        <nav className="mt-6 space-y-1" aria-label="Audit sections">
-          <div className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-ink-2">Audit #{id}</div>
-          <NavLink to={`/audits/${id}`} end className={navClass}>Overview</NavLink>
-          <NavLink to={`/audits/${id}/issues`} className={navClass}>Issues</NavLink>
-          <NavLink to={`/audits/${id}/pages`} className={navClass}>Crawled pages</NavLink>
-          <NavLink to={`/audits/${id}/links`} className={navClass}>Broken links</NavLink>
-          <NavLink to={`/audits/${id}/performance`} className={navClass}>Page speed</NavLink>
-          <NavLink to={`/audits/${id}/compare`} className={navClass}>Compare</NavLink>
-        </nav>
-      )}
-      <div className="mt-auto space-y-1 border-t border-line pt-3">
+      <div className="mt-auto hidden space-y-1 border-t border-line pt-3 md:block">
         <p className="truncate px-3 text-xs text-ink-2" title={user.email}>{user.email}</p>
         <button className="px-3 py-1.5 text-sm text-ink-2 hover:text-ink" onClick={onLogout}>Sign out</button>
       </div>
@@ -106,9 +110,9 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen flex-col md:flex-row">
         <Sidebar user={user} onLogout={logout} />
-        <main className="min-w-0 flex-1 p-6">
+        <main className="min-w-0 flex-1 p-3 sm:p-6">
           <Routes>
             <Route path="/" element={<ProjectsPage />} />
             <Route path="/projects/:projectId" element={<ProjectPage />} />
