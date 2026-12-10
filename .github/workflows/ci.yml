@@ -22,7 +22,14 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
-      - run: pytest -q
+      - name: Run tests
+        run: |
+          set -o pipefail
+          pytest -q 2>&1 | tee test.log || {
+            body=$(grep -E '^(E |FAILED|ERROR)|Error|test_.*py:[0-9]+' test.log | head -n 40 | tail -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Tests failed::$body"
+            exit 1
+          }
 
   frontend:
     runs-on: ubuntu-latest
