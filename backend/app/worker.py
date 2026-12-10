@@ -154,6 +154,24 @@ async def save_results(audit_id: int, result: CrawlResult) -> None:
         await session.commit()
 
 
+class NothingToAudit(Exception):
+    """No page loaded successfully, so a score would be meaningless."""
+
+
+def require_a_loaded_page(result: CrawlResult) -> None:
+    if any(p.data and p.status_code and p.status_code < 400 for p in result.pages):
+        return
+    first = result.pages[0] if result.pages else None
+    if first and first.status_code:
+        reason = f"it returned HTTP {first.status_code}"
+    else:
+        reason = (first.error if first else None) or "it could not be loaded, or robots.txt blocks it"
+    raise NothingToAudit(
+        f"Could not audit {result.start_url}: {reason}. "
+        "Check that the address opens in your browser, or add a page that does."[:1000]
+    )
+
+
 async def run_audit(audit_id: int) -> None:
     async with SessionLocal() as session:
         audit = await session.get(Audit, audit_id)
@@ -167,6 +185,7 @@ async def run_audit(audit_id: int) -> None:
             crawl(root_url, options, lambda n: _set_progress(audit_id, n)),
             timeout=settings.audit_timeout_seconds,
         )
+        require_a_loaded_page(result)
         await save_results(audit_id, result)
         log.info("Audit %s: completed with %s pages", audit_id, len(result.pages))
         try:
@@ -174,7 +193,7 @@ async def run_audit(audit_id: int) -> None:
         except Exception:  # a mail problem must not mark a finished audit as failed
             log.exception("Audit %s: could not send the alert", audit_id)
     except Exception as exc:
-        if isinstance(exc, UnsafeURLError):
+        if isinstance(exc, (UnsafeURLError, NothingToAudit)):
             message = str(exc)
         elif isinstance(exc, TimeoutError):
             message = f"The audit took longer than {settings.audit_timeout_seconds} seconds"
