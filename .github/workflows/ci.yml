@@ -39,3 +39,36 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Builds the image Render uses and starts it against a real PostgreSQL.
+  image:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the image
+        run: |
+          # On failure, show the end of the log on the run's summary page.
+          report() {
+            body=$(tail -n 40 "$1" | tail -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$2::$body"
+            exit 1
+          }
+          docker build --progress=plain -t app . > build.log 2>&1 || report build.log "Image build failed"
+          docker run -d --name app --network host --memory 512m -e PORT=10000 \
+            -e DATABASE_URL=postgresql://postgres:ci-only@localhost:5432/postgres app
+          for i in $(seq 1 30); do
+            sleep 2
+            if curl -fs http://localhost:10000/api/health; then
+              curl -fs http://localhost:10000/ | grep -q 'SEO Audit Tool' && exit 0
+            fi
+          done
+          docker logs app > run.log 2>&1
+          report run.log "Container did not start"
