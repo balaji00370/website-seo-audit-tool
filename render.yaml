@@ -1,0 +1,33 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repository.
+databases:
+  - name: seo-audit-db
+    plan: free # Render deletes free databases some weeks after creation; see the README
+    databaseName: seo_audit
+
+services:
+  - type: web
+    name: seo-audit-tool
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: seo-audit-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "true"
+      # Kept small to fit the free instance (512 MB of memory)
+      - key: CRAWL_CONCURRENCY
+        value: "1"
+      - key: MAX_PAGES
+        value: "50"
+      - key: ALLOW_REGISTRATION
+        value: "true" # set to "false" once your own account exists
+      # Optional email alerts; Render asks for these when the Blueprint is created
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SMTP_FROM
+        sync: false

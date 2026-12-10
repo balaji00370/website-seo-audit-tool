@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* Dark theme. Chart and status colours follow the dataviz reference palette (dark mode). */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-page: #0b0b0b;
+  --color-surface: #191919;
+  --color-surface-2: #222222;
+  --color-line: #303030;
+  --color-axis: #474747;
+  --color-ink: #efefef;
+  --color-ink-2: #9c9c9c;
+
+  --color-series: #338ced;
+  --color-series-strong: #2370cd;
+
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-page text-ink font-sans antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

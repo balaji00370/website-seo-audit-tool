@@ -1,0 +1,63 @@
+# Usage: copy .env.example to .env, set POSTGRES_PASSWORD, then
+#   docker compose up --build -d
+# and open http://localhost:8080
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgresql+asyncpg://seo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/seo_audit
+    APP_URL: ${APP_URL:-http://localhost:8080}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: seo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: seo_audit
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seo -d seo_audit"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: alembic upgrade head
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *backend
+    command: python -m app.worker
+    shm_size: 1gb  # Chromium needs more shared memory than Docker's default
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
