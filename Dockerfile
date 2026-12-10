@@ -14,7 +14,9 @@ ENV PYTHONUNBUFFERED=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
 WORKDIR /app
 
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && playwright install --with-deps chromium
+# libatomic1 is needed by the Node runtime bundled with Playwright.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && pip install --no-cache-dir -r requirements.txt && playwright install --with-deps chromium
 
 COPY backend/alembic.ini ./
 COPY backend/alembic ./alembic
